@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازی تاس</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Flowbite CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.0/dist/flowbite.min.css" rel="stylesheet" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: "#eef2ff",
+              100: "#e0e7ff",
+              200: "#c7d2fe",
+              300: "#a5b4fc",
+              400: "#818cf8",
+              500: "#6366f1",
+              600: "#4f46e5",
+              700: "#4338ca",
+              800: "#3730a3",
+              900: "#312e81",
+              950: "#1e1b4b",
+            },
+            secondary: {
+              50: "#ecfdf5",
+              100: "#d1fae5",
+              200: "#a7f3d0",
+              300: "#6ee7b7",
+              400: "#34d399",
+              500: "#10b981",
+              600: "#059669",
+              700: "#047857",
+              800: "#065f46",
+              900: "#064e3b",
+              950: "#022c22",
+            },
+          },
+          fontFamily: {
+            heading: ["Vazirmatn", "ui-sans-serif", "system-ui"],
+            body: ["Vazirmatn", "ui-sans-serif", "system-ui"],
+          },
+          keyframes: {
+            diceRoll: {
+              '0%': { transform: 'translateY(0) rotate(0deg) scale(1)' },
+              '20%': { transform: 'translateY(-10px) rotate(110deg) scale(1.02)' },
+              '50%': { transform: 'translateY(0) rotate(240deg) scale(0.98)' },
+              '80%': { transform: 'translateY(-6px) rotate(330deg) scale(1.01)' },
+              '100%': { transform: 'translateY(0) rotate(360deg) scale(1)' },
+            },
+            pipPop: {
+              '0%': { transform: 'scale(0.85)', opacity: '0.0' },
+              '40%': { transform: 'scale(1.05)', opacity: '1.0' },
+              '100%': { transform: 'scale(1)', opacity: '1.0' },
+            },
+          },
+          animation: {
+            diceRoll: 'diceRoll 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
+            pipPop: 'pipPop 220ms ease-out both',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Keep very small CSS; Tailwind handles most of it */
+    @media (prefers-reduced-motion: reduce) {
+      .motion-safe\:animate-diceRoll { animation: none !important; }
+      .motion-safe\:animate-pipPop { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="font-body bg-gradient-to-b from-primary-50 to-white text-gray-900 min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-primary-700 focus:shadow">
+    رفتن به محتوا
+  </a>
+
+  <header class="border-b border-gray-200/70 bg-white/70 backdrop-blur">
+    <div class="mx-auto max-w-screen-xl px-6 lg:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 text-primary-700">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 16.5V7.5A2.5 2.5 0 0 0 18.5 5h-13A2.5 2.5 0 0 0 3 7.5v9A2.5 2.5 0 0 0 5.5 19h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5Z" />
+            <path d="M8 9.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM16 12a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM8 14.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM16 9.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM12 12a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+          </svg>
+        </span>
+        <div>
+          <div class="font-heading font800 font-extrabold tracking-tight">بازی تاس</div>
+          <div class="text-sm text-gray-600">یک تاس مجازی ساده و سریع</div>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600">
+        <span class="inline-flex items-center rounded-full bg-secondary-50 px-3 py-1 text-secondary-700 ring-1 ring-secondary-200">بدون نیاز به ورود</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-screen-xl px-6 lg:px-8 py-16 lg:py-24">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-8">
+        <div class="space-y-4">
+          <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
+            بازی <span class="text-primary-700">انداختن تاس</span>
+          </h1>
+          <p class="text-base sm:text-lg text-gray-700 leading-relaxed">
+            روی دکمه «انداختن تاس» کلیک کنید تا یک عدد تصادفی بین ۱ تا ۶ نمایش داده شود.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <button id="rollBtn" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3 text-white font-semibold shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-200 transition-all duration-200">
+            <span>انداختن تاس</span>
+            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+
+          <button id="resetBtn" type="button"
+            class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-3 text-gray-800 font-semibold hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 transition-all duration-200">
+            ریست
+          </button>
+        </div>
+
+        <div id="hint" class="text-sm text-gray-600">
+          نکته: هر بار کلیک کنید، نتیجه جدید می‌گیرید.
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-lg p-6 lg:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="font-heading text-2xl font-bold">عدد تاس</h2>
+              <p class="text-gray-600 mt-1">نتیجه همین‌جا نمایش داده می‌شود.</p>
+            </div>
+            <span class="inline-flex items-center rounded-full bg-primary-50 px-3 py-1 text-primary-700 ring-1 ring-primary-200 text-sm">۱ تا ۶</span>
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
+            <div class="sm:col-span-2">
+              <div class="rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 p-[1px] shadow">
+                <div class="rounded-2xl bg-white p-8 lg:p-10">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+                    <div>
+                      <div class="text-sm text-gray-600">عدد تاس:</div>
+                      <div id="diceValue" class="mt-2 font-heading text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900">-</div>
+                    </div>
+
+                    <div class="flex items-center justify-start">
+                      <div class="relative">
+                        <div class="absolute -inset-4 bg-primary-100/40 blur-2xl rounded-full" aria-hidden="true"></div>
+
+                        <!-- Dice visual -->
+                        <div id="diceVisual" class="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl border border-gray-200 bg-white shadow-lg grid place-items-center transition-transform duration-200 will-change-transform">
+                          <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-white to-gray-50" aria-hidden="true"></div>
+
+                          <div id="dicePips" class="relative grid h-full w-full p-5" aria-label="نمایش تصویر تاس" role="img"></div>
+                        </div>
+
+                        <div id="rollingBadge" class="pointer-events-none hidden absolute -top-3 -right-3 rounded-full bg-secondary-100 px-3 py-1 text-xs font-semibold text-secondary-800 ring-1 ring-secondary-200">
+                          در حال انداختن...
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="text-xs text-gray-500">برای حس واقعی‌تر، تاس یک انیمیشن کوتاه اجرا می‌کند.</div>
+
+                    <button id="muteBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 transition-all" aria-pressed="false">
+                      <span id="muteIcon" class="text-primary-700" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3.23v17.54c0 .79-.87 1.27-1.54.84L7.55 18H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h3.55l4.91-3.61c.67-.43 1.54.05 1.54.84zM16.5 12c0-1.77 1.02-3.29 2.5-4.03v8.06A4.49 4.49 0 0 1 16.5 12z"/></svg>
+                      </span>
+                      <span id="muteText">صدا روشن</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-1">
+              <div class="space-y-3">
+                <div class="rounded-xl border border-gray-200 p-4">
+                  <div class="text-sm text-gray-600">آخرین پرتاب</div>
+                  <div id="lastRoll" class="mt-1 font-heading text-xl font-bold text-gray-900">—</div>
+                </div>
+                <div class="rounded-xl border border-gray-200 p-4">
+                  <div class="text-sm text-gray-600">تعداد پرتاب‌ها</div>
+                  <div id="rollCount" class="mt-1 font-heading text-xl font-bold text-gray-900">۰</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-gray-200 bg-white">
+    <div class="mx-auto max-w-screen-xl px-6 lg:px-8 py-8 text-sm text-gray-600 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+      <span>© بازی تاس</span>
+      <span class="text-gray-500">همه‌چیز در همان صفحه و فوری</span>
+    </div>
+  </footer>
+
+  <audio id="rollAudio" preload="auto">
+    <source src="assets/dice-roll.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    (function () {
+      const rollBtn = document.getElementById('rollBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const diceValueEl = document.getElementById('diceValue');
+      const lastRollEl = document.getElementById('lastRoll');
+      const rollCountEl = document.getElementById('rollCount');
+      const diceVisualEl = document.getElementById('diceVisual');
+      const dicePipsEl = document.getElementById('dicePips');
+      const rollingBadgeEl = document.getElementById('rollingBadge');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const muteText = document.getElementById('muteText');
+      const muteIcon = document.getElementById('muteIcon');
+      const rollAudio = document.getElementById('rollAudio');
+
+      let rollCount = 0;
+      let lastRoll = null;
+      let isRolling = false;
+
+      const STORAGE_KEY = 'diceGameMuted';
+      let muted = false;
+
+      const PIP_POS = {
+        tl: '1 / 1',
+        tc: '1 / 2',
+        tr: '1 / 3',
+        ml: '2 / 1',
+        mc: '2 / 2',
+        mr: '2 / 3',
+        bl: '3 / 1',
+        bc: '3 / 2',
+        br: '3 / 3',
+      };
+
+      const FACE_MAP = {
+        1: ['mc'],
+        2: ['tl', 'br'],
+        3: ['tl', 'mc', 'br'],
+        4: ['tl', 'tr', 'bl', 'br'],
+        5: ['tl', 'tr', 'mc', 'bl', 'br'],
+        6: ['tl', 'ml', 'bl', 'tr', 'mr', 'br'],
+      };
+
+      function toFaDigits(input) {
+        const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+        return String(input).replace(/[0-9]/g, (d) => map[Number(d)]);
+      }
+
+      function updateUI(value) {
+        diceValueEl.textContent = value == null ? '-' : toFaDigits(value);
+        lastRollEl.textContent = lastRoll == null ? '—' : toFaDigits(lastRoll);
+        rollCountEl.textContent = toFaDigits(rollCount);
+      }
+
+      function setLoading(loading) {
+        rollBtn.disabled = loading;
+        resetBtn.disabled = loading;
+        rollBtn.classList.toggle('opacity-70', loading);
+        rollBtn.classList.toggle('cursor-not-allowed', loading);
+        resetBtn.classList.toggle('opacity-70', loading);
+        resetBtn.classList.toggle('cursor-not-allowed', loading);
+        rollingBadgeEl.classList.toggle('hidden', !loading);
+      }
+
+      function clearDiceFace() {
+        dicePipsEl.innerHTML = '';
+        dicePipsEl.className = 'relative grid h-full w-full p-5';
+        dicePipsEl.style.gridTemplateRows = 'repeat(3, 1fr)';
+        dicePipsEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        dicePipsEl.setAttribute('aria-label', 'نمایش تصویر تاس');
+      }
+
+      function renderDiceFace(value, animatePips) {
+        clearDiceFace();
+
+        if (value == null) {
+          const dot = document.createElement('div');
+          dot.className = 'h-3 w-3 rounded-full bg-gray-300 justify-self-center self-center';
+          dot.style.gridArea = PIP_POS.mc;
+          dicePipsEl.appendChild(dot);
+          return;
+        }
+
+        const positions = FACE_MAP[value] || [];
+        dicePipsEl.setAttribute('aria-label', `تصویر تاس: ${toFaDigits(value)}`);
+
+        for (const posKey of positions) {
+          const pip = document.createElement('div');
+          pip.className = [
+            'h-4 w-4 sm:h-5 sm:w-5 rounded-full',
+            'bg-gray-900',
+            'shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]',
+            animatePips ? 'motion-safe:animate-pipPop' : ''
+          ].join(' ');
+          pip.style.gridArea = PIP_POS[posKey];
+          pip.style.justifySelf = 'center';
+          pip.style.alignSelf = 'center';
+          dicePipsEl.appendChild(pip);
+        }
+      }
+
+      function startDiceAnimation() {
+        diceVisualEl.classList.remove('motion-safe:animate-diceRoll');
+        void diceVisualEl.offsetWidth;
+        diceVisualEl.classList.add('motion-safe:animate-diceRoll');
+      }
+
+      function stopDiceAnimation() {
+        diceVisualEl.classList.remove('motion-safe:animate-diceRoll');
+      }
+
+      function randomDiceValue() {
+        return Math.floor(Math.random() * 6) + 1;
+      }
+
+      function safePlayRollSound() {
+        if (muted) return;
+        if (!rollAudio) return;
+        try {
+          rollAudio.currentTime = 0;
+          const p = rollAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {
+          // ignore autoplay restrictions or decode issues
+        }
+      }
+
+      function safeStopRollSound() {
+        if (!rollAudio) return;
+        try {
+          rollAudio.pause();
+          rollAudio.currentTime = 0;
+        } catch (e) {}
+      }
+
+      function renderMuteUI() {
+        muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        muteText.textContent = muted ? 'بی‌صدا' : 'صدا روشن';
+        muteIcon.innerHTML = muted
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77 1.02-3.29 2.5-4.03v8.06A4.49 4.49 0 0 1 16.5 12z"/><path d="M14 3.23v17.54c0 .79-.87 1.27-1.54.84L7.55 18H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h3.55l4.91-3.61c.67-.43 1.54.05 1.54.84z"/><path d="M21.19 21.19 2.81 2.81 1.39 4.22l3.1 3.1C4.18 7.55 4 7.77 4 8v8c0 1.1.9 2 2 2h3.55l4.91 3.61c.67.43 1.54-.05 1.54-.84v-7.17l3.77 3.77 1.42-1.42z"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3.23v17.54c0 .79-.87 1.27-1.54.84L7.55 18H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h3.55l4.91-3.61c.67-.43 1.54.05 1.54.84zM16.5 12c0-1.77 1.02-3.29 2.5-4.03v8.06A4.49 4.49 0 0 1 16.5 12z"/><path d="M19.5 3.97v2.2A7.5 7.5 0 0 1 19.5 17.83v2.2A9.5 9.5 0 0 0 19.5 3.97z"/></svg>';
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        localStorage.setItem(STORAGE_KEY, muted ? '1' : '0');
+        if (muted) safeStopRollSound();
+        renderMuteUI();
+      }
+
+      function rollDice() {
+        if (isRolling) return;
+        isRolling = true;
+
+        setLoading(true);
+        startDiceAnimation();
+        safePlayRollSound();
+
+        let ticks = 0;
+        const tickInterval = 90;
+        const maxTicks = 7;
+
+        const intervalId = setInterval(() => {
+          ticks += 1;
+          const tempValue = randomDiceValue();
+          renderDiceFace(tempValue, false);
+
+          if (ticks >= maxTicks) {
+            clearInterval(intervalId);
+
+            const finalValue = randomDiceValue();
+            lastRoll = finalValue;
+            rollCount += 1;
+
+            setTimeout(() => {
+              stopDiceAnimation();
+              safeStopRollSound();
+              renderDiceFace(finalValue, true);
+              updateUI(finalValue);
+              setLoading(false);
+              isRolling = false;
+            }, 90);
+          }
+        }, tickInterval);
+      }
+
+      function reset() {
+        if (isRolling) return;
+        rollCount = 0;
+        lastRoll = null;
+        updateUI(null);
+        renderDiceFace(null, false);
+      }
+
+      rollBtn.addEventListener('click', rollDice);
+      resetBtn.addEventListener('click', reset);
+      muteBtn.addEventListener('click', toggleMute);
+
+      // init
+      try {
+        muted = localStorage.getItem(STORAGE_KEY) === '1';
+      } catch (e) {
+        muted = false;
+      }
+      renderMuteUI();
+
+      updateUI(null);
+      renderDiceFace(null, false);
+    })();
+  </script>
+
+  <!-- Flowbite JS -->
+  <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.0/dist/flowbite.min.js"></script>
+</body>
+</html>
